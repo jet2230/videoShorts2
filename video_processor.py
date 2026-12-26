@@ -732,8 +732,11 @@ class VideoProcessor:
         current_offset = 10.0
         
         # Use a unique temp file for Pass 1 to avoid 'Output same as Input' errors
-        # if output_path is accidentally pointing to the source folder
-        pass1_temp = os.path.join(temp_dir_for_cleanup or tempfile.gettempdir(), f"pass1_{os.getpid()}.mp4")
+        # if output_path is accidentally pointing to the source folder.
+        # NOTE: PID alone is not unique when multiple edit tasks run concurrently
+        # in the same server process — add a uuid suffix to avoid clobbering.
+        import uuid
+        pass1_temp = os.path.join(temp_dir_for_cleanup or tempfile.gettempdir(), f"pass1_{os.getpid()}_{uuid.uuid4().hex[:8]}.mp4")
         
         # Update command to use temp output
         cmd[-1] = str(Path(pass1_temp).absolute())

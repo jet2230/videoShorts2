@@ -791,10 +791,12 @@ def render_canvas_karaoke_video(video_path, word_timestamps_path, subtitle_srt_p
     subtitles_by_start = sorted(subtitles, key=lambda s: s['start'])
     
     # Use a local .tmp directory instead of /tmp (tmpfs) to save RAM
+    # NOTE: use a unique directory per render — concurrent renders in the same
+    # process (same PID) would otherwise share/clobber out.mp4 and race on rmtree.
+    import tempfile
     temp_root = Path(video_path).parent / '.tmp'
     temp_root.mkdir(exist_ok=True)
-    temp_dir = temp_root / ("render_" + str(os.getpid()))
-    temp_dir.mkdir(exist_ok=True)
+    temp_dir = Path(tempfile.mkdtemp(prefix=f"render_{os.getpid()}_", dir=temp_root))
     tmp_out = temp_dir / "out.mp4"
     
     crf = str(settings.get('export_crf', '22'))

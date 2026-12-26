@@ -905,6 +905,29 @@ Video Path: {video_info['video_path']}
 
         return themes[:theme_cap]
 
+    def find_natural_end_point(self, segments: List[Dict], end_idx: int) -> int:
+        """
+        Find a natural end point for a theme by looking for sentence boundaries.
+        Returns the index of the segment where a natural break occurs.
+        """
+        if not segments or end_idx >= len(segments):
+            return min(end_idx, len(segments) - 1) if segments else 0
+
+        # Look backwards from end_idx to find a good stopping point
+        # Check up to 10 segments back for a sentence boundary
+        max_lookback = min(10, end_idx)
+
+        for i in range(end_idx, max(end_idx - max_lookback, -1), -1):
+            if i >= len(segments):
+                continue
+            text = segments[i].get('text', '')
+            # Look for sentence endings
+            if text.rstrip().endswith(('.', '!', '?')):
+                return i
+
+        # If no good break found, use end_idx as is
+        return end_idx
+
     def _format_timestamp(self, seconds: float) -> str:
         """Format seconds to SRT timestamp."""
         h = int(seconds // 3600)
